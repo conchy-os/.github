@@ -1,52 +1,64 @@
-# Welcome to Conchy OS 🐚
+<h1 align="center">Conchy OS</h1>
+<p align="center"><strong>A scrolling Wayland desktop on Void Linux, built in Rust.</strong></p>
+<p align="center">
+  <a href="#try-conchy-os">Try Conchy OS</a> ·
+  <a href="https://github.com/conchy-os/conchy-os">Русский</a> ·
+  <a href="https://github.com/conchy-os/conchy-os/blob/main/ROADMAP.md">Roadmap</a> ·
+  <a href="https://github.com/conchy-os/conchy-os/issues">Report a bug</a>
+</p>
 
-> **An opinionated, minimal, scrolling-first Linux distribution and Desktop Environment built on Void Linux (`glibc`).**
+![Conchy Shell’s wallpaper picker over Beacon, a lighthouse above a breaking wave](https://raw.githubusercontent.com/conchy-os/conchy-shell/main/docs/media/wallpapers.jpg)
 
-Conchy OS is designed from the ground up for modern hardware, high-DPI/OLED HDR displays, and keyboard-first workflows. It pairs the simplicity and raw speed of Void Linux with a cohesive Wayland desktop environment written in Rust (without GTK or Qt in first-party components), delivered as a **continuous rolling release with no version numbers**.
+Open a folder in **Files**, then open a photo in **View**. The photo gets its own column. Scroll sideways to see it at full width, then scroll back to the same folder and selection. Move up or down for another workspace.
 
----
+![Scrolling from the Files disk map to an illustration of two koi in View and back](https://raw.githubusercontent.com/conchy-os/conchy-wm/main/docs/media/scroll.gif)
 
-## ⚡ Core Philosophy
+### One menu for apps and settings
 
-- **Scrolling-First (Horizontal Columns):** An infinite horizontal ribbon of columns via `conchy-wm`. No clunky stacking clutter, just natural keyboard-first navigation.
-- **Wayland & Rust Native:** Core desktop components are written in Rust (no GTK or Qt in Conchy OS code) and speak Wayland natively, following a single-purpose UNIX-style architecture with unified KDL configuration (`conchy-config`).
-- **Void Linux Foundation & Rolling Delivery:** Systemd-free (`runit`), **`glibc`-only** (for Steam, NVIDIA, and Proton compatibility), lightweight `xbps` package management, and continuous rolling delivery with no version numbers (`YYYYMMDD` package versions and date-stamped live ISOs). Arch Linux compatibility (`PKGBUILD`s) is planned as a secondary target.
-- **Modern Hardware & HDR Out-of-the-Box:**
-  - True HDR & wide color gamut (`wp_color_management_v1`, `frog_color_management_v1`, BT.2020 / scRGB) tuned for modern OLED panels.
-  - Low-latency gaming via `wp_tearing_control_v1` (async page flips) and direct scanout.
-  - Stutter-free rendering on Intel Xe, AMD, and Nvidia via `linux-drm-syncobj-v1` (Explicit Sync).
+Type an app name to launch it, or type `;` to browse commands. Choose a background with `;wp`, change a shortcut with `;cfg` or check for updates with `;pkg`. The desktop shares a palette across the shell, native apps and an optional Firefox extension.
 
----
+| [Sketch in Draw](https://github.com/conchy-os/conchy-draw) | [Annotate with Shot](https://github.com/conchy-os/conchy-shot) |
+| --- | --- |
+| [![Editing a diagram on the Draw canvas](https://raw.githubusercontent.com/conchy-os/conchy-draw/main/docs/media/draw.jpg)](https://github.com/conchy-os/conchy-draw) | [![Adding numbered steps to the same diagram in Shot](https://raw.githubusercontent.com/conchy-os/conchy-shot/main/docs/media/annotate.jpg)](https://github.com/conchy-os/conchy-shot) |
 
-## 🗺️ Planned OS & Distribution Features
+## Try Conchy OS
 
-The following system-level features are **planned** on the [Conchy OS Roadmap](https://github.com/conchy-os/conchy-os/blob/main/docs/roadmap.html) and are not shipped yet:
+Conchy OS is a rolling distribution for **x86_64** based on Void Linux **glibc**, runit and XBPS. Builds are dated. Check [Releases](https://github.com/conchy-os/conchy-os/releases) for an ISO and its matching checksum. If no image is available, use the local build below.
 
-- **Btrfs + Automated Snapper Snapshots *(Planned)*:** Default Btrfs subvolume layout with automated Snapper pre/post update snapshots and a `;snap` rollback interface in `conchy-shell` (roadmap `4.1.1`–`4.1.4`).
-- **Limine Bootloader with Snapshot Boot *(Planned)*:** Fast UEFI booting via Limine with direct boot support from Btrfs snapshots (roadmap `3.5.1`, `4.1.3`).
-- **LUKS2 + TPM2 + Secure Boot *(Planned)*:** Optional LUKS2 full-disk encryption in the planned installer (`conchy-install`, roadmap `3.5.1`), with TPM2 automatic unlock and Secure Boot tracked for a later milestone (roadmap `3.5.3`).
-- **AI Assistant Skill *(Planned)*:** System knowledge and per-device hardware facts packaged as an open Agent Skill (`conchy-skill`, roadmap `8.1.1`–`8.1.3`) usable from any coding/CLI agent (Claude Code, Codex, Gemini CLI, etc.) rather than a custom AI wrapper.
+<details>
+<summary><strong>Build an image and boot it in QEMU</strong></summary>
 
----
+On Linux, use a dedicated directory with Git, Docker, loop devices, QEMU, KVM and OVMF available. The [builder](https://github.com/conchy-os/conchy-os/blob/main/scripts/build-iso.sh) runs a privileged Void container with the parent directory mounted.
 
-## 📂 Ecosystem Repositories
+```sh
+mkdir conchy-build && cd conchy-build
+git clone --depth 1 https://github.com/conchy-os/conchy-os.git
+git clone --depth 1 --filter=blob:none --sparse https://github.com/conchy-os/conchy-packages.git
+git -C conchy-packages sparse-checkout set keys
+cd conchy-os
+./scripts/build-iso.sh --docker --key ../conchy-packages/keys/fa:cb:fa:60:8a:f7:1a:41:91:e1:98:d2:cc:ec:a9:ef.plist
+(cd out && sha256sum -c conchy-*.iso.sha256)
+./scripts/run-vm.sh --no-disk --gpu soft out/conchy-*.iso
+```
 
-| Repository | Purpose | Language |
-| :--- | :--- | :--- |
-| [**`conchy-wm`**](https://github.com/conchy-os/conchy-wm) | Scrolling-tiling Wayland compositor (Niri fork with HDR, tearing, explicit sync, and native minimizing) | Rust |
-| [**`smithay`**](https://github.com/conchy-os/smithay) | Upstream engine fork powering Conchy with DRM atomic colorop & connector HDR pipelines | Rust |
-| [**`conchy-session`**](https://github.com/conchy-os/conchy-session) | Lightweight session orchestrator & process supervisor replacing `systemd --user` on Void | Rust |
-| [**`conchy-shell`**](https://github.com/conchy-os/conchy-shell) | GPUI-accelerated desktop shell, status bar, dock, OSD, launcher, and quick settings | Rust |
-| [**`conchy-config`**](https://github.com/conchy-os/conchy-config) | Unified reactive KDL configuration subsystem, D-Bus daemon (`org.conchy.Config`), library, and CLI | Rust |
-| [**`conchy-files`**](https://github.com/conchy-os/conchy-files) | Fast GPUI file manager with UDisks2 device management and disk space treemap analysis | Rust |
-| [**`conchy-shot`**](https://github.com/conchy-os/conchy-shot) | Wayland screenshot and annotation tool with unified multi-monitor canvas | Rust |
-| [**`conchy-portal`**](https://github.com/conchy-os/conchy-portal) | Native `xdg-desktop-portal` backend (`org.freedesktop.impl.portal.desktop.conchy`), no GTK/Qt | Rust |
-| [**`conchy-lock`**](https://github.com/conchy-os/conchy-lock) | Lightweight `ext-session-lock-v1` screen locker with PAM authentication (`tiny-skia` + `cosmic-text`) | Rust |
-| [**`conchy-vpnx`**](https://github.com/conchy-os/conchy-vpnx) | Mihomo-based VPN/proxy daemon (`org.conchy.Vpnx`) and CLI with D-Bus integration | Rust |
-| [**`conchy-packages`**](https://github.com/conchy-os/conchy-packages) | Official Void Linux `xbps-src` templates (primary) and planned Arch `PKGBUILD`s (rolling `YYYYMMDD`) | Shell / Packaging |
-| [**`conchy-os`**](https://github.com/conchy-os/conchy-os) | Main distribution repository, roadmap, architecture docs, dev launch scripts, and planned ISO/installer tooling | Shell / Docs |
-| [**`.github`**](https://github.com/conchy-os/.github) | Organization profile, shared contributor/agent rules, and community health files | Markdown |
+Choose **Try Conchy OS Live (Just Try)** in the boot menu. The command above attaches no virtual hard disk. If you already have the ISO, clone the distribution repository and pass its [VM script](https://github.com/conchy-os/conchy-os/blob/main/scripts/run-vm.sh) the path to your image.
 
----
+</details>
 
-*Crafted with passion for pure, distraction-free computing.*
+To try just the compositor in a window, follow the [Conchy WM build guide](https://github.com/conchy-os/conchy-wm#build).
+
+## Explore the projects
+
+| Area | Repositories |
+| --- | --- |
+| Desktop | [WM](https://github.com/conchy-os/conchy-wm) · [Shell](https://github.com/conchy-os/conchy-shell) · [Wallpaper](https://github.com/conchy-os/conchy-wallpaper) · [Smithay fork](https://github.com/conchy-os/smithay) |
+| Login and session | [Greet](https://github.com/conchy-os/conchy-greet) · [Session](https://github.com/conchy-os/conchy-session) · [Lock](https://github.com/conchy-os/conchy-lock) · [Idle](https://github.com/conchy-os/conchy-idle) |
+| Desktop services | [KDL configuration](https://github.com/conchy-os/conchy-config) · [XDG portal](https://github.com/conchy-os/conchy-portal) · [Battery limits](https://github.com/conchy-os/conchy-battery) |
+| Apps and media | [Files](https://github.com/conchy-os/conchy-files) · [View](https://github.com/conchy-os/conchy-view) · [Draw](https://github.com/conchy-os/conchy-draw) · [Play](https://github.com/conchy-os/conchy-play) · [rpv fork](https://github.com/conchy-os/rpv) |
+| Capture and presentations | [Shot](https://github.com/conchy-os/conchy-shot) · [Rec](https://github.com/conchy-os/conchy-rec) · [Present](https://github.com/conchy-os/conchy-present) |
+| Integrations | [Firefox](https://github.com/conchy-os/conchy-firefox) · [Windows apps](https://github.com/conchy-os/conchy-winrun) · [VPNx](https://github.com/conchy-os/conchy-vpnx) · [Routing rules](https://github.com/conchy-os/conchy-vpnx-rules) |
+| Installation | [Distribution](https://github.com/conchy-os/conchy-os) · [Installer](https://github.com/conchy-os/conchy-install) · [System state](https://github.com/conchy-os/conchy-system) · [Snapshot boot](https://github.com/conchy-os/conchy-snap-boot) |
+| Updates | [Package recipes](https://github.com/conchy-os/conchy-packages) · [Update manager](https://github.com/conchy-os/conchy-pkg) |
+| Development | [Doctor](https://github.com/conchy-os/conchy-doctor) · [Local builds](https://github.com/conchy-os/conchy-dev) · [Agent skill](https://github.com/conchy-os/conchy-skill) · [Organization profile](https://github.com/conchy-os/.github) |
+
+For a useful bug report, include the steps to reproduce it, the build date and whether you used a VM, a live image or an installed system. [Conchy Doctor](https://github.com/conchy-os/conchy-doctor) can collect diagnostics. Review the report before sharing it.
